@@ -84,7 +84,7 @@ final class CameraService: NSObject, ObservableObject {
             self.captureSession.addInput(input)
 
             self.videoOutput.videoSettings = [
-                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA
+                kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
             ]
             self.videoOutput.alwaysDiscardsLateVideoFrames = true
             self.videoOutput.setSampleBufferDelegate(self, queue: self.sampleBufferQueue)
@@ -99,7 +99,9 @@ final class CameraService: NSObject, ObservableObject {
             }
 
             if let connection = self.videoOutput.connection(with: .video) {
-                connection.videoOrientation = .portrait
+                if connection.isVideoRotationAngleSupported(90) {
+                    connection.videoRotationAngle = 90
+                }
             }
 
             self.captureSession.commitConfiguration()

@@ -30,16 +30,14 @@ struct CalibrationView: View {
             }
 
             VStack(spacing: 16) {
-                VStack(spacing: 8) {
-                    Text("Align overlays to your hoop and court")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                    Text("Drag shapes to match the rim, backboard, and a reference line. Switch tools below.")
-                        .font(.subheadline)
-                        .foregroundColor(.white.opacity(0.85))
-                        .multilineTextAlignment(.center)
-                }
+                CalibrationGuidanceCard(
+                    title: viewModel.guidanceTitle,
+                    message: viewModel.guidanceMessage,
+                    stepText: "\(viewModel.stepIndex)/\(viewModel.stepCount)",
+                    quality: viewModel.quality
+                )
                 .padding(.horizontal)
+
                 Spacer()
                 controlPanel
             }
@@ -67,18 +65,12 @@ struct CalibrationView: View {
         } message: {
             Text("Enable camera access in Settings to calibrate the hoop.")
         }
-        .background(
-            NavigationLink(
-                destination: ShootSessionView(
-                    viewModel: sessionViewModel,
-                    aiInsightsService: aiInsightsService
-                ),
-                isActive: $navigateToSession
-            ) {
-                EmptyView()
-            }
-            .hidden()
-        )
+        .navigationDestination(isPresented: $navigateToSession) {
+            ShootSessionView(
+                viewModel: sessionViewModel,
+                aiInsightsService: aiInsightsService
+            )
+        }
     }
 
     private var controlPanel: some View {
@@ -89,6 +81,26 @@ struct CalibrationView: View {
                 }
             }
             .pickerStyle(.segmented)
+
+            if !viewModel.quality.issues.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(viewModel.quality.issues) { issue in
+                        Text(issue.message)
+                            .font(.caption)
+                            .foregroundColor(.white.opacity(0.86))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
+            Button {
+                viewModel.advanceStep()
+            } label: {
+                Text(viewModel.selectedTool == .line ? "Review Alignment" : "Next Calibration Step")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(.white)
 
             Button {
                 guard viewModel.isValid else { return }
@@ -104,6 +116,53 @@ struct CalibrationView: View {
         .padding()
         .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+private struct CalibrationGuidanceCard: View {
+    let title: String
+    let message: String
+    let stepText: String
+    let quality: CalibrationQuality
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.headline)
+                    Text(message)
+                        .font(.subheadline)
+                        .foregroundColor(.white.opacity(0.84))
+                }
+                Spacer()
+                Text(stepText)
+                    .font(.caption.bold())
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Color.white.opacity(0.18))
+                    .clipShape(Capsule())
+            }
+
+            HStack {
+                Text("Calibration \(quality.displayPercentage)%")
+                    .font(.caption.bold())
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.white.opacity(0.22))
+                        Capsule()
+                            .fill(quality.isSessionReady ? Color.green : Color.yellow)
+                            .frame(width: proxy.size.width * CGFloat(quality.score))
+                    }
+                }
+                .frame(height: 8)
+            }
+        }
+        .foregroundColor(.white)
+        .padding()
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 

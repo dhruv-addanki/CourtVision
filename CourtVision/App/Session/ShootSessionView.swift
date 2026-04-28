@@ -20,6 +20,9 @@ struct ShootSessionView: View {
             CalibrationOverlayDisplay(calibration: viewModel.calibration)
                 .ignoresSafeArea()
 
+            CVDebugOverlayDisplay(snapshot: viewModel.cvDebugSnapshot)
+                .ignoresSafeArea()
+
             if viewModel.cameraUnavailable {
                 CameraUnavailableOverlay(
                     title: "Camera unavailable",
@@ -36,10 +39,15 @@ struct ShootSessionView: View {
 
                 Spacer()
 
-                Text("Tap for miss, double-tap for make to simulate shots.")
-                    .font(.footnote)
-                    .foregroundColor(.white.opacity(0.8))
-                    .padding(.bottom, 8)
+                #if DEBUG
+                DebugControlsView(
+                    snapshot: viewModel.cvDebugSnapshot,
+                    exportURL: viewModel.lastDebugExportURL,
+                    markMake: { viewModel.registerManualShot(result: .make) },
+                    markMiss: { viewModel.registerManualShot(result: .miss) }
+                )
+                .padding(.horizontal)
+                #endif
 
                 HStack(spacing: 12) {
                     Button(action: {
@@ -63,13 +71,6 @@ struct ShootSessionView: View {
                 .padding()
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            viewModel.registerManualShot(result: .miss)
-        }
-        .onTapGesture(count: 2) {
-            viewModel.registerManualShot(result: .make)
-        }
         .navigationTitle("Shootaround")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -77,23 +78,30 @@ struct ShootSessionView: View {
                 viewModel.startSession(with: viewModel.calibration)
             }
         }
-        .background(
-            NavigationLink(
-                destination: summaryView,
-                isActive: $navigateToSummary
-            ) {
-                EmptyView()
-            }
-            .hidden()
-        )
+        .navigationDestination(isPresented: $navigateToSummary) {
+            summaryView
+        }
     }
 
     private var statsHeader: some View {
-        HStack(spacing: 16) {
-            statBlock(title: "Attempts", value: "\(viewModel.stats.totalAttempts)")
-            statBlock(title: "Makes", value: "\(viewModel.stats.totalMakes)")
-            let fgString = String(format: "%.0f%%", viewModel.stats.fieldGoalPercentage * 100)
-            statBlock(title: "FG%", value: fgString)
+        VStack(spacing: 10) {
+            HStack(spacing: 16) {
+                statBlock(title: "Attempts", value: "\(viewModel.stats.totalAttempts)")
+                statBlock(title: "Makes", value: "\(viewModel.stats.totalMakes)")
+                let fgString = String(format: "%.0f%%", viewModel.stats.fieldGoalPercentage * 100)
+                statBlock(title: "FG%", value: fgString)
+            }
+
+            if let snapshot = viewModel.cvDebugSnapshot {
+                HStack {
+                    Text(snapshot.decision.state.rawValue.uppercased())
+                    Spacer()
+                    Text(snapshot.decision.reason)
+                        .lineLimit(1)
+                }
+                .font(.caption2)
+                .foregroundColor(.white.opacity(0.76))
+            }
         }
         .foregroundColor(.white)
     }
@@ -120,6 +128,49 @@ struct ShootSessionView: View {
         }
     }
 }
+
+#if DEBUG
+private struct DebugControlsView: View {
+    let snapshot: CVDebugSnapshot?
+    let exportURL: URL?
+    let markMake: () -> Void
+    let markMiss: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Button("Mark Make", action: markMake)
+                    .buttonStyle(.borderedProminent)
+                    .tint(.green)
+                Button("Mark Miss", action: markMiss)
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
+                Spacer()
+            }
+
+            if let snapshot {
+                Text("CV: \(snapshot.detections.count) detections | \(snapshot.decision.reason)")
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.82))
+                    .lineLimit(2)
+            } else {
+                Text("CV: waiting for frames")
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.82))
+            }
+
+            if let exportURL {
+                Text("Debug export: \(exportURL.lastPathComponent)")
+                    .font(.caption2)
+                    .foregroundColor(.white.opacity(0.7))
+            }
+        }
+        .padding()
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+#endif
 
 // MARK: - Overlay display
 
@@ -163,5 +214,74 @@ private struct CalibrationOverlayDisplay: View {
             }
         }
         .allowsHitTesting(false)
+    }
+}
+
+private struct CVDebugOverlayDisplay: View {
+    let snapshot: CVDebugSnapshot?
+
+    var body: some View {
+        GeometryReader { proxy in
+            if let snapshot {
+                ZStack {
+                    ForEach(snapshot.detections) { detection in
+                        DetectionBoxView(detection: detection, size: proxy.size)
+                    }
+
+                    if let track = snapshot.ballTrack {
+                        BallTrackPathView(track: track, size: proxy.size)
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+private struct DetectionBoxView: View {
+    let detection: DetectionObservation
+    let size: CGSize
+
+    var body: some View {
+        let rect = CGRect(
+            x: detection.boundingBox.origin.x * size.width,
+            y: detection.boundingBox.origin.y * size.height,
+            width: detection.boundingBox.size.width * size.width,
+            height: detection.boundingBox.size.height * size.height
+        )
+
+        ZStack(alignment: .topLeading) {
+            Rectangle()
+                .stroke(Color.yellow, lineWidth: 2)
+            Text("\(detection.label.rawValue) \(Int(detection.confidence * 100))%")
+                .font(.caption2.bold())
+                .padding(3)
+                .background(Color.black.opacity(0.55))
+                .foregroundColor(.yellow)
+        }
+        .frame(width: rect.width, height: rect.height)
+        .position(x: rect.midX, y: rect.midY)
+    }
+}
+
+private struct BallTrackPathView: View {
+    let track: BallTrack
+    let size: CGSize
+
+    var body: some View {
+        Path { path in
+            for (index, observation) in track.observations.enumerated() {
+                let point = CGPoint(
+                    x: observation.center.x * size.width,
+                    y: observation.center.y * size.height
+                )
+                if index == 0 {
+                    path.move(to: point)
+                } else {
+                    path.addLine(to: point)
+                }
+            }
+        }
+        .stroke(Color.green, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
     }
 }

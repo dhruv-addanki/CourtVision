@@ -12,22 +12,34 @@ final class ShootSessionViewModel: ObservableObject {
     @Published var pastSessions: [SessionRecord] = []
     @Published var cameraAccessDenied = false
     @Published private(set) var cameraUnavailable = false
+    @Published var cvDebugSnapshot: CVDebugSnapshot?
+    @Published var lastDebugExportURL: URL?
 
     private let cameraService: CameraService
     private let cvPipeline: CVPipeline
     private let environment: AppEnvironment
+    private let sessionStore: SessionStore
+    private let debugRecorder: DebugSessionRecorder?
     private var cancellables: Set<AnyCancellable> = []
 
     init(
         cameraService: CameraService,
         cvPipeline: CVPipeline,
         environment: AppEnvironment,
+        sessionStore: SessionStore = SessionStore(),
         calibration: CourtCalibration = CourtCalibration()
     ) {
         self.cameraService = cameraService
         self.cvPipeline = cvPipeline
         self.environment = environment
+        self.sessionStore = sessionStore
+        #if DEBUG
+        self.debugRecorder = environment.enableDebugCapture ? DebugSessionRecorder() : nil
+        #else
+        self.debugRecorder = nil
+        #endif
         self.calibration = calibration
+        self.pastSessions = sessionStore.load()
         bindPipeline()
         observeCameraAvailability()
     }
@@ -57,7 +69,10 @@ final class ShootSessionViewModel: ObservableObject {
         self.calibration = calibration
         stats = SessionStats()
         events = []
+        cvDebugSnapshot = nil
+        lastDebugExportURL = nil
         isSessionActive = true
+        debugRecorder?.start(calibration: calibration)
         cvPipeline.startSession(calibration: calibration)
         cameraService.startRunning()
     }
@@ -67,27 +82,42 @@ final class ShootSessionViewModel: ObservableObject {
         isSessionActive = false
         cvPipeline.stopSession()
         cameraService.stopRunning()
+        lastDebugExportURL = debugRecorder?.stop()
         archiveCurrentSession()
     }
 
     func registerManualShot(result: ShotResult, distance: DistanceClass = .unknown) {
-        handle(event: ShotEvent(result: result, distanceClass: distance))
+        debugRecorder?.appendManualLabel(result: result)
+        handle(
+            event: ShotEvent(
+                result: result,
+                distanceClass: distance,
+                source: .manual,
+                confidence: 1,
+                shotZone: shotZone(for: distance)
+            )
+        )
     }
 
     private func bindPipeline() {
         cameraService.onSampleBuffer = { [weak self] buffer in
             guard let self else { return }
-            let pipeline = self.cvPipeline
-            let calibration = self.calibration
-            Task.detached(priority: .userInitiated) {
-                pipeline.processSampleBuffer(buffer, calibration: calibration)
-            }
+            self.debugRecorder?.append(sampleBuffer: buffer)
+            self.cvPipeline.processSampleBuffer(buffer, calibration: self.calibration)
         }
 
         cvPipeline.onShotEvent = { [weak self] event in
             guard let self else { return }
             Task { @MainActor in
                 self.handle(event: event)
+            }
+        }
+
+        cvPipeline.onDebugSnapshot = { [weak self] snapshot in
+            guard let self else { return }
+            Task { @MainActor in
+                self.cvDebugSnapshot = snapshot
+                self.debugRecorder?.append(snapshot: snapshot)
             }
         }
     }
@@ -106,7 +136,26 @@ final class ShootSessionViewModel: ObservableObject {
 
     private func archiveCurrentSession() {
         guard stats.totalAttempts > 0 else { return }
-        let record = SessionRecord(stats: stats, events: events)
+        let record = SessionRecord(
+            calibration: calibration,
+            stats: stats,
+            events: events,
+            debugExportPath: lastDebugExportURL?.path
+        )
         pastSessions.insert(record, at: 0)
+        sessionStore.save(pastSessions)
+    }
+
+    private func shotZone(for distance: DistanceClass) -> ShotZone {
+        switch distance {
+        case .freeThrow:
+            return .freeThrow
+        case .threePoint:
+            return .three
+        case .twoPoint:
+            return .midrange
+        case .unknown:
+            return .unknown
+        }
     }
 }

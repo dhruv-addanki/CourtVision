@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct CourtVisionApp: App {
-    private let appEnvironment = AppEnvironment()
+    private let appEnvironment: AppEnvironment
     private let cvPipeline: CVPipeline
     private let aiInsightsService: any AIInsightsProviding
 
@@ -10,9 +10,9 @@ struct CourtVisionApp: App {
     @StateObject private var sessionViewModel: ShootSessionViewModel
 
     init() {
-        let cameraService = CameraService()
-        let pipeline = MockCVPipeline()
         let environment = AppEnvironment()
+        let cameraService = CameraService()
+        let pipeline: CVPipeline = environment.enableMockShotGeneration ? MockCVPipeline() : ShootaroundCVPipeline()
         _cameraService = StateObject(wrappedValue: cameraService)
         _sessionViewModel = StateObject(
             wrappedValue: ShootSessionViewModel(
@@ -21,6 +21,7 @@ struct CourtVisionApp: App {
                 environment: environment
             )
         )
+        self.appEnvironment = environment
         self.cvPipeline = pipeline
         self.aiInsightsService = MockAIInsightsService()
     }

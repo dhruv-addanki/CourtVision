@@ -27,10 +27,19 @@ struct SessionSummaryView: View {
                                 Spacer()
                                 Text(event.distanceClass.displayName)
                                     .foregroundColor(.secondary)
+                                Text("\(Int(event.confidence * 100))%")
+                                    .foregroundColor(.secondary)
+                                Text(event.source.rawValue)
+                                    .foregroundColor(.secondary)
                                 Text(event.timestamp.formatted(date: .omitted, time: .standard))
                                     .foregroundColor(.secondary)
                             }
                             .padding(.vertical, 6)
+                            if let reason = event.lowConfidenceReason {
+                                Text(reason)
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
                             Divider()
                         }
                     }

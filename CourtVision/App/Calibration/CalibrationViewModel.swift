@@ -14,8 +14,53 @@ final class CalibrationViewModel: ObservableObject {
         calibration.isValid
     }
 
+    var quality: CalibrationQuality {
+        calibration.quality
+    }
+
+    var stepIndex: Int {
+        CalibrationTool.allCases.firstIndex(of: selectedTool).map { $0 + 1 } ?? 1
+    }
+
+    var stepCount: Int {
+        CalibrationTool.allCases.count
+    }
+
+    var guidanceTitle: String {
+        switch selectedTool {
+        case .rim:
+            return "Step 1: Fit the rim"
+        case .backboard:
+            return "Step 2: Fit the backboard"
+        case .line:
+            return "Step 3: Mark the floor line"
+        }
+    }
+
+    var guidanceMessage: String {
+        switch selectedTool {
+        case .rim:
+            return "Place the circle directly over the visible rim. Accuracy here drives make/miss decisions."
+        case .backboard:
+            return "Resize the rectangle around the backboard so the rim sits just below it."
+        case .line:
+            return "Drag the reference line across a stable floor or court line below the hoop."
+        }
+    }
+
     func reset() {
         calibration = CourtCalibration()
+    }
+
+    func advanceStep() {
+        switch selectedTool {
+        case .rim:
+            selectedTool = .backboard
+        case .backboard:
+            selectedTool = .line
+        case .line:
+            selectedTool = .line
+        }
     }
 }
 

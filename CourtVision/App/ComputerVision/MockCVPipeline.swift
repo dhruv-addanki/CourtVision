@@ -4,6 +4,7 @@ import Foundation
 /// Mock pipeline that ignores frame content and periodically emits fake shot events.
 final class MockCVPipeline: CVPipeline {
     var onShotEvent: ((ShotEvent) -> Void)?
+    var onDebugSnapshot: ((CVDebugSnapshot) -> Void)?
 
     private var timer: Timer?
     private var isActive = false
@@ -30,7 +31,13 @@ final class MockCVPipeline: CVPipeline {
             guard let self, self.isActive else { return }
             let make = Bool.random()
             let distance: DistanceClass = [.twoPoint, .threePoint, .freeThrow].randomElement() ?? .unknown
-            let event = ShotEvent(result: make ? .make : .miss, distanceClass: distance)
+            let event = ShotEvent(
+                result: make ? .make : .miss,
+                distanceClass: distance,
+                source: .mock,
+                confidence: 1,
+                shotZone: distance == .threePoint ? .three : distance == .freeThrow ? .freeThrow : .midrange
+            )
             Logging.log("Mock pipeline emitting shot: \(event.result.rawValue)")
             DispatchQueue.main.async {
                 self.onShotEvent?(event)

@@ -13,6 +13,7 @@
 /* Begin PBXFileReference section */
 		FC058B792ED24D2F0025F616 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		FC6B4B302ED249AF0029767C /* CourtVision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CourtVision.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FCB100012EF0100000000001 /* CourtVisionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CourtVisionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -21,10 +22,22 @@
 			path = CourtVision;
 			sourceTree = "<group>";
 		};
+		FCB100022EF0100000000002 /* CourtVisionTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CourtVisionTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		FC6B4B2D2ED249AF0029767C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FCB100032EF0100000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -38,6 +51,7 @@
 			isa = PBXGroup;
 			children = (
 				FC6B4B322ED249AF0029767C /* CourtVision */,
+				FCB100022EF0100000000002 /* CourtVisionTests */,
 				FC6B4B312ED249AF0029767C /* Products */,
 				FC058B792ED24D2F0025F616 /* README.md */,
 			);
@@ -47,11 +61,22 @@
 			isa = PBXGroup;
 			children = (
 				FC6B4B302ED249AF0029767C /* CourtVision.app */,
+				FCB100012EF0100000000001 /* CourtVisionTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
+
+/* Begin PBXContainerItemProxy section */
+		FCB100042EF0100000000004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FC6B4B282ED249AF0029767C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FC6B4B2F2ED249AF0029767C;
+			remoteInfo = CourtVision;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXNativeTarget section */
 		FC6B4B2F2ED249AF0029767C /* CourtVision */ = {
@@ -76,6 +101,29 @@
 			productReference = FC6B4B302ED249AF0029767C /* CourtVision.app */;
 			productType = "com.apple.product-type.application";
 		};
+		FCB100052EF0100000000005 /* CourtVisionTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FCB100092EF0100000000009 /* Build configuration list for PBXNativeTarget "CourtVisionTests" */;
+			buildPhases = (
+				FCB100062EF0100000000006 /* Sources */,
+				FCB100032EF0100000000003 /* Frameworks */,
+				FCB100072EF0100000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FCB100082EF0100000000008 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				FCB100022EF0100000000002 /* CourtVisionTests */,
+			);
+			name = CourtVisionTests;
+			packageProductDependencies = (
+			);
+			productName = CourtVisionTests;
+			productReference = FCB100012EF0100000000001 /* CourtVisionTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -88,6 +136,10 @@
 				TargetAttributes = {
 					FC6B4B2F2ED249AF0029767C = {
 						CreatedOnToolsVersion = 16.2;
+					};
+					FCB100052EF0100000000005 = {
+						CreatedOnToolsVersion = 16.2;
+						TestTargetID = FC6B4B2F2ED249AF0029767C;
 					};
 				};
 			};
@@ -106,6 +158,7 @@
 			projectRoot = "";
 			targets = (
 				FC6B4B2F2ED249AF0029767C /* CourtVision */,
+				FCB100052EF0100000000005 /* CourtVisionTests */,
 			);
 		};
 /* End PBXProject section */
@@ -119,6 +172,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FCB100072EF0100000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -129,7 +189,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FCB100062EF0100000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FCB100082EF0100000000008 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FC6B4B2F2ED249AF0029767C /* CourtVision */;
+			targetProxy = FCB100042EF0100000000004 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		FC6B4B3C2ED249B10029767C /* Debug */ = {
@@ -311,6 +386,54 @@
 			};
 			name = Release;
 		};
+		FCB1000A2EF010000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BG6H6LJBZK;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dhruvaddanki.CourtVisionTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CourtVision.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CourtVision";
+			};
+			name = Debug;
+		};
+		FCB1000B2EF010000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = BG6H6LJBZK;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dhruvaddanki.CourtVisionTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CourtVision.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CourtVision";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -328,6 +451,15 @@
 			buildConfigurations = (
 				FC6B4B3F2ED249B10029767C /* Debug */,
 				FC6B4B402ED249B10029767C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FCB100092EF0100000000009 /* Build configuration list for PBXNativeTarget "CourtVisionTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FCB1000A2EF010000000000A /* Debug */,
+				FCB1000B2EF010000000000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
