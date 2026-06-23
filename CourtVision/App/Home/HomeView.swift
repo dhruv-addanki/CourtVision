@@ -5,49 +5,107 @@ struct HomeView: View {
     let cameraService: CameraService
     let aiInsightsService: any AIInsightsProviding
     let environment: AppEnvironment
+    @ObservedObject var profileStore: PlayerProfileStore
 
     var body: some View {
-        VStack(spacing: 24) {
-            VStack(spacing: 8) {
-                Text("Court Vision")
-                    .font(.largeTitle).bold()
-                Text("Calibrate your hoop, track shots, and preview future AI feedback.")
-                    .font(.subheadline)
+        ScrollView {
+            VStack(spacing: 24) {
+                VStack(spacing: 8) {
+                    Text("Court Vision")
+                        .font(.largeTitle).bold()
+                    Text("Track your shooting and build a rating backed by every session.")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+                }
+
+                NavigationLink {
+                    PlayerProfileView(
+                        sessionViewModel: sessionViewModel,
+                        profileStore: profileStore
+                    )
+                } label: {
+                    HomeRatingCard(
+                        trackedRating: TrackedPlayerRatingCalculator.calculate(from: sessionViewModel.pastSessions),
+                        manualOverall: profileStore.manualBuild.overall
+                    )
+                }
+                .buttonStyle(.plain)
+
+                NavigationLink {
+                    CalibrationView(
+                        viewModel: CalibrationViewModel(calibration: sessionViewModel.calibration),
+                        sessionViewModel: sessionViewModel,
+                        cameraService: cameraService,
+                        aiInsightsService: aiInsightsService
+                    )
+                } label: {
+                    Text("Start New Session")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(PrimaryButtonStyle())
+
+                NavigationLink {
+                    PastSessionsView(sessionViewModel: sessionViewModel)
+                } label: {
+                    Text("View Past Sessions")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
+                #if DEBUG
+                Text("Env: \(environment.environmentName)")
+                    .font(.footnote)
                     .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
+                #endif
             }
+            .padding()
+            .padding(.top, 24)
+        }
+    }
+}
 
-            NavigationLink {
-                CalibrationView(
-                    viewModel: CalibrationViewModel(calibration: sessionViewModel.calibration),
-                    sessionViewModel: sessionViewModel,
-                    cameraService: cameraService,
-                    aiInsightsService: aiInsightsService
-                )
-            } label: {
-                Text("Start New Session")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .padding(.horizontal)
+private struct HomeRatingCard: View {
+    let trackedRating: TrackedPlayerRating
+    let manualOverall: Int
 
-            NavigationLink {
-                PastSessionsView(sessionViewModel: sessionViewModel)
-            } label: {
-                Text("View Past Sessions")
-                    .frame(maxWidth: .infinity)
+    var body: some View {
+        HStack(spacing: 16) {
+            VStack(spacing: 0) {
+                Text("\(trackedRating.overall)")
+                    .font(.system(size: 34, weight: .black, design: .rounded))
+                    .monospacedDigit()
+                Text("OVR")
+                    .font(.caption2.bold())
+                    .tracking(1)
             }
-            .buttonStyle(.bordered)
-            .padding(.horizontal)
+            .foregroundStyle(.white)
+            .frame(width: 76, height: 76)
+            .background(Color.orange.gradient)
+            .clipShape(Circle())
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text("Player Profile")
+                    .font(.headline)
+                Text(trackedRating.totalAttempts == 0
+                    ? "Track your first session to build your rating."
+                    : "\(trackedRating.totalAttempts) tracked shots • \(trackedRating.confidenceLabel)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text("Manual build: \(manualOverall) OVR")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
 
             Spacer()
-
-            Text("Env: \(environment.environmentName)")
-                .font(.footnote)
-                .foregroundColor(.secondary)
+            Image(systemName: "chevron.right")
+                .font(.caption.bold())
+                .foregroundStyle(.secondary)
         }
-        .padding(.top, 40)
+        .padding()
+        .background(Color(.secondarySystemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 

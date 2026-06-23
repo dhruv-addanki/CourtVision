@@ -14,10 +14,10 @@ enum ShotEventSource: String, Codable, Equatable {
 
 enum ShotZone: String, Codable, Equatable, CaseIterable, Identifiable {
     case unknown
-    case freeThrow
     case paint
     case midrange
     case three
+    case freeThrow
 
     var id: String { rawValue }
 
@@ -33,6 +33,25 @@ enum ShotZone: String, Codable, Equatable, CaseIterable, Identifiable {
             return "Mid"
         case .three:
             return "3PT"
+        }
+    }
+
+    var sessionName: String {
+        switch self {
+        case .unknown: return "Auto Detect"
+        case .freeThrow: return "Free Throw"
+        case .paint: return "Close Shot"
+        case .midrange: return "Mid-Range"
+        case .three: return "Three-Point"
+        }
+    }
+
+    var distanceClass: DistanceClass {
+        switch self {
+        case .unknown: return .unknown
+        case .freeThrow: return .freeThrow
+        case .paint, .midrange: return .twoPoint
+        case .three: return .threePoint
         }
     }
 }
@@ -71,5 +90,21 @@ struct ShotEvent: Identifiable, Codable, Equatable {
         self.shotZone = shotZone
         self.evidenceTraceID = evidenceTraceID
         self.lowConfidenceReason = lowConfidenceReason
+    }
+
+    func tagged(as zone: ShotZone) -> ShotEvent {
+        guard zone != .unknown else { return self }
+        return ShotEvent(
+            id: id,
+            timestamp: timestamp,
+            result: result,
+            distanceClass: zone.distanceClass,
+            source: source,
+            confidence: confidence,
+            frameTimestamp: frameTimestamp,
+            shotZone: zone,
+            evidenceTraceID: evidenceTraceID,
+            lowConfidenceReason: lowConfidenceReason
+        )
     }
 }

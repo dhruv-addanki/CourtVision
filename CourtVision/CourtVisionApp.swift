@@ -8,6 +8,7 @@ struct CourtVisionApp: App {
 
     @StateObject private var cameraService: CameraService
     @StateObject private var sessionViewModel: ShootSessionViewModel
+    @StateObject private var playerProfileStore: PlayerProfileStore
 
     init() {
         let environment = AppEnvironment()
@@ -21,6 +22,7 @@ struct CourtVisionApp: App {
                 environment: environment
             )
         )
+        _playerProfileStore = StateObject(wrappedValue: PlayerProfileStore())
         self.appEnvironment = environment
         self.cvPipeline = pipeline
         self.aiInsightsService = MockAIInsightsService()
@@ -33,7 +35,8 @@ struct CourtVisionApp: App {
                     sessionViewModel: sessionViewModel,
                     cameraService: cameraService,
                     aiInsightsService: aiInsightsService,
-                    environment: appEnvironment
+                    environment: appEnvironment,
+                    profileStore: playerProfileStore
                 )
             }
         }

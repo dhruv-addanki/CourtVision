@@ -14,6 +14,7 @@ final class ShootSessionViewModel: ObservableObject {
     @Published private(set) var cameraUnavailable = false
     @Published var cvDebugSnapshot: CVDebugSnapshot?
     @Published var lastDebugExportURL: URL?
+    @Published var selectedShotZone: ShotZone = .unknown
 
     private let cameraService: CameraService
     private let cvPipeline: CVPipeline
@@ -130,8 +131,9 @@ final class ShootSessionViewModel: ObservableObject {
     }
 
     private func handle(event: ShotEvent) {
-        stats.record(event: event)
-        events.append(event)
+        let recordedEvent = event.tagged(as: selectedShotZone)
+        stats.record(event: recordedEvent)
+        events.append(recordedEvent)
     }
 
     private func archiveCurrentSession() {

@@ -82,6 +82,24 @@ struct CalibrationView: View {
             }
             .pickerStyle(.segmented)
 
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Session drill")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Tags every tracked attempt for your rating")
+                        .font(.caption2)
+                        .foregroundStyle(.white.opacity(0.72))
+                }
+                Spacer()
+                Picker("Session drill", selection: $sessionViewModel.selectedShotZone) {
+                    ForEach(ShotZone.allCases) { zone in
+                        Text(zone.sessionName).tag(zone)
+                    }
+                }
+                .pickerStyle(.menu)
+                .tint(.white)
+            }
+
             if !viewModel.quality.issues.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(viewModel.quality.issues) { issue in

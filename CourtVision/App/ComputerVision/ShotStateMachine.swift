@@ -109,13 +109,14 @@ final class ShotStateMachine {
         guard crossedDownward && insideCylinder else { return nil }
 
         let confidence = confidenceForShot(candidate: candidate, latestConfidence: latest.confidence, rimDistance: distance(latest.center, rim.center))
+        let shotOrigin = candidate.observations.first?.center ?? latest.center
         let event = ShotEvent(
             result: .make,
-            distanceClass: distanceClass(for: latest.center, calibration: calibration),
+            distanceClass: distanceClass(for: shotOrigin, calibration: calibration),
             source: .computerVision,
             confidence: confidence,
             frameTimestamp: timestamp,
-            shotZone: shotZone(for: latest.center, calibration: calibration),
+            shotZone: shotZone(for: shotOrigin, calibration: calibration),
             evidenceTraceID: candidate.id,
             lowConfidenceReason: confidence < 0.55 ? "Make crossed rim with limited visual confidence." : nil
         )
@@ -140,13 +141,14 @@ final class ShotStateMachine {
         guard hasDescended && (belowRimWindow || exitedHorizontally || timedOutNearRim) else { return nil }
 
         let confidence = confidenceForShot(candidate: candidate, latestConfidence: latest.confidence, rimDistance: candidate.closestRimDistance)
+        let shotOrigin = candidate.observations.first?.center ?? latest.center
         let event = ShotEvent(
             result: .miss,
-            distanceClass: distanceClass(for: latest.center, calibration: calibration),
+            distanceClass: distanceClass(for: shotOrigin, calibration: calibration),
             source: .computerVision,
             confidence: confidence,
             frameTimestamp: timestamp,
-            shotZone: shotZone(for: latest.center, calibration: calibration),
+            shotZone: shotZone(for: shotOrigin, calibration: calibration),
             evidenceTraceID: candidate.id,
             lowConfidenceReason: confidence < 0.55 ? "Miss inferred from rim approach and exit path." : nil
         )

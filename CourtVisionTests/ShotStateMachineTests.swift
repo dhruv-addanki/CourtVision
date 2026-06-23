@@ -6,17 +6,18 @@ final class ShotStateMachineTests: XCTestCase {
     func testCleanMakeProducesSingleMakeAndCooldownDedupes() {
         let machine = ShotStateMachine()
         let calibration = CourtCalibration()
-        var decision: ShotDecision?
+        var emittedEvent: ShotEvent?
 
-        for (index, point) in cleanMakePath().enumerated() {
-            decision = machine.process(
+        for index in cleanMakePath().indices {
+            let decision = machine.process(
                 track: track(points: Array(cleanMakePath().prefix(index + 1))),
                 calibration: calibration,
                 timestamp: Double(index) * 0.1
             )
+            emittedEvent = decision.event ?? emittedEvent
         }
 
-        XCTAssertEqual(decision?.event?.result, .make)
+        XCTAssertEqual(emittedEvent?.result, .make)
 
         let cooldownDecision = machine.process(
             track: track(points: cleanMakePath()),
@@ -30,18 +31,19 @@ final class ShotStateMachineTests: XCTestCase {
     func testCleanMissProducesMiss() {
         let machine = ShotStateMachine()
         let calibration = CourtCalibration()
-        var decision: ShotDecision?
+        var emittedEvent: ShotEvent?
         let points = cleanMissPath()
 
         for index in points.indices {
-            decision = machine.process(
+            let decision = machine.process(
                 track: track(points: Array(points.prefix(index + 1))),
                 calibration: calibration,
                 timestamp: Double(index) * 0.1
             )
+            emittedEvent = decision.event ?? emittedEvent
         }
 
-        XCTAssertEqual(decision?.event?.result, .miss)
+        XCTAssertEqual(emittedEvent?.result, .miss)
     }
 
     func testAirballTrajectoryAwayFromRimDoesNotCountAttempt() {
@@ -59,6 +61,25 @@ final class ShotStateMachineTests: XCTestCase {
         }
 
         XCTAssertNil(lastDecision?.event)
+    }
+
+    func testShotZoneUsesCandidateOriginInsteadOfRimCrossing() {
+        let machine = ShotStateMachine()
+        let calibration = CourtCalibration()
+        let points = midrangeMakePath()
+        var emittedEvent: ShotEvent?
+
+        for index in points.indices {
+            let decision = machine.process(
+                track: track(points: Array(points.prefix(index + 1))),
+                calibration: calibration,
+                timestamp: Double(index) * 0.1
+            )
+            emittedEvent = decision.event ?? emittedEvent
+        }
+
+        XCTAssertEqual(emittedEvent?.result, .make)
+        XCTAssertEqual(emittedEvent?.shotZone, .midrange)
     }
 
     private func cleanMakePath() -> [CGPoint] {
@@ -79,9 +100,20 @@ final class ShotStateMachineTests: XCTestCase {
             CGPoint(x: 0.45, y: 0.58),
             CGPoint(x: 0.48, y: 0.42),
             CGPoint(x: 0.52, y: 0.26),
-            CGPoint(x: 0.59, y: 0.31),
+            CGPoint(x: 0.62, y: 0.31),
             CGPoint(x: 0.68, y: 0.42),
             CGPoint(x: 0.74, y: 0.56)
+        ]
+    }
+
+    private func midrangeMakePath() -> [CGPoint] {
+        [
+            CGPoint(x: 0.43, y: 0.86),
+            CGPoint(x: 0.46, y: 0.72),
+            CGPoint(x: 0.49, y: 0.58),
+            CGPoint(x: 0.50, y: 0.25),
+            CGPoint(x: 0.50, y: 0.31),
+            CGPoint(x: 0.50, y: 0.38)
         ]
     }
 
