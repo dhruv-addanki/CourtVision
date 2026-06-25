@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Court Vision logo</title>
+  <desc id="desc">A white basketball inside a camera focus reticle on an orange background.</desc>
+
+  <rect width="1024" height="1024" fill="#F47721"/>
+
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Focus reticle -->
+    <path stroke-width="44" d="M224 348V252c0-15 13-28 28-28h96"/>
+    <path stroke-width="44" d="M676 224h96c15 0 28 13 28 28v96"/>
+    <path stroke-width="44" d="M800 676v96c0 15-13 28-28 28h-96"/>
+    <path stroke-width="44" d="M348 800h-96c-15 0-28-13-28-28v-96"/>
+
+    <!-- Basketball -->
+    <circle cx="512" cy="512" r="226" stroke-width="48"/>
+    <path stroke-width="40" d="M294 458c118-6 238-68 313-151"/>
+    <path stroke-width="40" d="M417 717c45-130 162-225 299-239"/>
+  </g>
+</svg>
